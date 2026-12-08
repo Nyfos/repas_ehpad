@@ -11,24 +11,68 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                    {{ __('Tableau de bord') }}
+                </flux:sidebar.item>
+            </flux:sidebar.nav>
+
+            <flux:sidebar.nav>
+                @canany(["staff.view", "services.view", "rooms.view", "residents.view"])
+                <flux:sidebar.group :heading="__('Administration')" class="grid">
+                    @can("staff.view")
+                    <flux:sidebar.item icon="user" href="{{ route('staff') }}">
+                        {{ __('Personnels') }}
                     </flux:sidebar.item>
+                    @endcan
+
+                    @can("services.view")
+                    <flux:sidebar.item icon="user-group" href="{{ route('services') }}">
+                        {{ __('Services') }}
+                    </flux:sidebar.item>
+                    @endcan
+
+                    @can("rooms.view")
+                    <flux:sidebar.item icon="squares-2x2" href="{{ route('rooms') }}">
+                        {{ __('Chambres') }}
+                    </flux:sidebar.item>
+                    @endcan
+
+                    @can("residents.view")
+                    <flux:sidebar.item icon="squares-2x2" href="{{ route('residents') }}">
+                        {{ __('Résidents') }}
+                    </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
+                @endcanany
+            </flux:sidebar.nav>
+
+            <flux:sidebar.nav>
+                @can("dietary-constraints.view")
+                <flux:sidebar.group :heading="__('Repas')" class="grid">
+                    {{-- <flux:sidebar.item icon="squares-2x2" href="{{ route('food') }}">
+                        {{ __('Aliments') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="squares-2x2" href="{{ route('food-types') }}">
+                        {{ __('Types d\'aliments') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="squares-2x2" href="{{ route('containers') }}">
+                        {{ __('Récipients') }}
+                    </flux:sidebar.item> --}}
+
+                    <flux:sidebar.item icon="squares-2x2" href="{{ route('dietary-constraints') }}">
+                        {{ __('Contraintes alimentaires') }}
+                    </flux:sidebar.item>
+
+                    {{-- <flux:sidebar.item icon="squares-2x2" href="{{ route('trays') }}">
+                        {{ __('Plateaux-repas') }}
+                    </flux:sidebar.item> --}}
+                </flux:sidebar.group>
+                @endcan
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
@@ -66,7 +110,7 @@
 
                     <flux:menu.radio.group>
                         <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
+                            {{ __('Paramètres') }}
                         </flux:menu.item>
                     </flux:menu.radio.group>
 
@@ -81,7 +125,7 @@
                             class="w-full cursor-pointer"
                             data-test="logout-button"
                         >
-                            {{ __('Log out') }}
+                            {{ __('Déconnexion') }}
                         </flux:menu.item>
                     </form>
                 </flux:menu>

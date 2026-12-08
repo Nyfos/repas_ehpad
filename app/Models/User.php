@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -55,5 +56,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
+    }
+
+    public function personnel(): HasOne
+    {
+        return $this->hasOne(
+            \App\Models\Personnel::class,
+            'id',
+            'id'
+        );
+    }
+
+    public function hasAutorisation(string $action): bool
+    {
+        if ($this->personnel) {
+            return $this->personnel->roles()
+                ->whereHas('actions', function ($query) use ($action) {
+                    $query->where('nom', $action);
+                })
+                ->exists();
+        } else {
+            // Si aucun personnel n'est lié, il n'a donc pas de rôle
+            return false;
+        }
     }
 }
